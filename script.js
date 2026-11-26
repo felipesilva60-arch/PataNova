@@ -1,612 +1,235 @@
+
+const produtos = [
+  { id: 1, nome: "Mordedor Abacaxi Flicks", preco: 18.60, emoji: "🍍" },
+  { id: 2, nome: "KONG Classic Mordedor", preco: 119.99, emoji: "🦴" },
+  { id: 3, nome: "Comedouro de Inox", preco: 39.90, emoji: "🥣" },
+  { id: 4, nome: "Guia para Passeios", preco: 119.00, emoji: "🐕" },
+  { id: 5, nome: "Comedouro Lento", preco: 26.90, emoji: "🍽️" },
+  { id: 6, nome: "Cama Confort", preco: 209.90, emoji: "🛏️" },
+  { id: 7, nome: "Arranhador para Gatos", preco: 57.99, emoji: "🐈" },
+  { id: 8, nome: "Cama Confort para Gatos", preco: 85.90, emoji: "🐱" },
+  { id: 9, nome: "Brinquedo Interativo", preco: 13.40, emoji: "🎾" },
+  { id: 10, nome: "Fonte de Água Inox", preco: 199.99, emoji: "💧" },
+  { id: 11, nome: "Brinquedo com Catnip", preco: 16.50, emoji: "🐾" },
+  { id: 12, nome: "Bola com Plumas", preco: 13.40, emoji: "🪶" }
+];
+
 const cart = [];
 
-const cartElement = document.getElementById("cart");
-const cartOverlay = document.getElementById("cartOverlay");
+const productsArea = document.getElementById("products");
+const cartArea = document.querySelector(".cart");
+const overlay = document.getElementById("overlay");
 const cartItems = document.getElementById("cartItems");
-const cartTotal = document.getElementById("cartTotal");
 const cartCount = document.getElementById("cartCount");
-const toast = document.getElementById("toast");
+const cartTotal = document.getElementById("cartTotal");
+const pixPayment = document.getElementById("pixPayment");
 
+const dinheiro = valor => valor.toLocaleString("pt-BR", {
+  style: "currency",
+  currency: "BRL"
+});
 
-// ===============================
-// FORMATAÇÃO DE PREÇO
-// ===============================
+produtos.forEach(produto => {
+  const card = document.createElement("article");
+  card.className = "product";
 
-const money = value => {
+  const foto = document.createElement("div");
+  foto.className = "photo";
+  foto.textContent = produto.emoji;
 
-    return value.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
+  const nome = document.createElement("h3");
+  nome.textContent = produto.nome;
 
-};
+  const preco = document.createElement("p");
+  preco.className = "price";
+  preco.textContent = dinheiro(produto.preco);
 
+  const botao = document.createElement("button");
+  botao.textContent = "Adicionar ao carrinho";
+  botao.addEventListener("click", () => adicionar(produto.id));
 
-// ===============================
-// CARRINHO
-// ===============================
+  card.append(foto, nome, preco, botao);
+  productsArea.appendChild(card);
+});
 
-document
-    .getElementById("openCart")
-    .addEventListener("click", openCart);
+function adicionar(id) {
+  const produto = produtos.find(p => p.id === id);
+  const existente = cart.find(p => p.id === id);
 
+  if (existente) {
+    existente.quantidade++;
+  } else {
+    cart.push({ ...produto, quantidade: 1 });
+  }
 
-document
-    .getElementById("closeCart")
-    .addEventListener("click", closeCart);
-
-
-cartOverlay.addEventListener("click", closeCart);
-
-
-function openCart() {
-
-    cartElement.classList.add("active");
-
-    cartOverlay.classList.add("active");
-
+  atualizarCarrinho();
+  abrirCarrinho();
 }
 
+function atualizarCarrinho() {
+  cartItems.innerHTML = "";
 
-function closeCart() {
+  cart.forEach(item => {
+    const linha = document.createElement("div");
+    linha.className = "cart-item";
 
-    cartElement.classList.remove("active");
+    const info = document.createElement("div");
+    info.textContent = `${item.nome} — ${dinheiro(item.preco)} × ${item.quantidade}`;
 
-    cartOverlay.classList.remove("active");
+    const controles = document.createElement("div");
 
+    const menos = document.createElement("button");
+    menos.textContent = "−";
+    menos.addEventListener("click", () => alterar(item.id, -1));
+
+    const mais = document.createElement("button");
+    mais.textContent = "+";
+    mais.addEventListener("click", () => alterar(item.id, 1));
+
+    controles.append(menos, mais);
+    linha.append(info, controles);
+    cartItems.appendChild(linha);
+  });
+
+  const quantidade = cart.reduce((soma, item) => soma + item.quantidade, 0);
+  const total = calcularTotal();
+
+  cartCount.textContent = quantidade;
+  cartTotal.textContent = dinheiro(total);
+  pixPayment.hidden = true;
 }
 
+function calcularTotal() {
+  return cart.reduce((soma, item) => soma + item.preco * item.quantidade, 0);
+}
 
-// ===============================
-// ADICIONAR PRODUTO
-// ===============================
+function alterar(id, quantidade) {
+  const item = cart.find(p => p.id === id);
+  if (!item) return;
 
-document
-    .querySelectorAll(".add-cart")
-    .forEach(button => {
+  item.quantidade += quantidade;
 
-        button.addEventListener("click", () => {
+  if (item.quantidade <= 0) {
+    cart.splice(cart.indexOf(item), 1);
+  }
 
-            const product = {
+  atualizarCarrinho();
+}
 
-                id: button.dataset.id,
+function abrirCarrinho() {
+  cartArea.classList.add("active");
+  overlay.classList.add("active");
+}
 
-                name: button.dataset.name,
+function fecharCarrinho() {
+  cartArea.classList.remove("active");
+  overlay.classList.remove("active");
+}
 
-                price: Number(button.dataset.price),
+document.getElementById("openCart").addEventListener("click", abrirCarrinho);
+document.getElementById("closeCart").addEventListener("click", fecharCarrinho);
+overlay.addEventListener("click", fecharCarrinho);
 
-                image: button.dataset.image,
+// ======================================
+// CONFIGURAÇÃO PIX
+// ======================================
 
-                quantity: 1
+// Preencha a chave no seu próprio computador,
+// com autorização do responsável pela conta.
+const PIX_KEY = "PREENCHA_SUA_CHAVE_PIX";
+const PIX_NOME = "PATANOVA";
+const PIX_CIDADE = "SUA CIDADE";
 
-            };
+function campoPix(id, valor) {
+  return id + String(valor.length).padStart(2, "0") + valor;
+}
 
+function crc16(texto) {
+  let crc = 0xFFFF;
 
-            const existing = cart.find(
-                item => item.id === product.id
-            );
+  for (let i = 0; i < texto.length; i++) {
+    crc ^= texto.charCodeAt(i) << 8;
 
-
-            if (existing) {
-
-                existing.quantity++;
-
-            } else {
-
-                cart.push(product);
-
-            }
-
-
-            updateCart();
-
-            showToast();
-
-        });
-
-    });
-
-
-// ===============================
-// ATUALIZAR CARRINHO
-// ===============================
-
-function updateCart() {
-
-    cartItems.innerHTML = "";
-
-
-    if (cart.length === 0) {
-
-        cartItems.innerHTML = `
-
-            <div class="empty-cart">
-
-                🐾
-
-                <p>
-                    Seu carrinho está vazio.
-                </p>
-
-            </div>
-
-        `;
-
+    for (let j = 0; j < 8; j++) {
+      crc = crc & 0x8000
+        ? (crc << 1) ^ 0x1021
+        : crc << 1;
+      crc &= 0xFFFF;
     }
+  }
 
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
 
-    cart.forEach(product => {
+function gerarPix(valor) {
+  if (!PIX_KEY || PIX_KEY === "PREENCHA_SUA_CHAVE_PIX") {
+    throw new Error("A chave PIX ainda não foi configurada.");
+  }
 
-        const item = document.createElement("div");
+  const nome = PIX_NOME.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").substring(0, 25);
 
-        item.className = "cart-item";
+  const cidade = PIX_CIDADE.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").substring(0, 15);
 
+  const conta = campoPix("26",
+    campoPix("00", "BR.GOV.BCB.PIX") +
+    campoPix("01", PIX_KEY.trim())
+  );
 
-        item.innerHTML = `
+  let payload =
+    campoPix("00", "01") +
+    campoPix("01", "11") +
+    conta +
+    campoPix("52", "0000") +
+    campoPix("53", "986") +
+    campoPix("54", valor.toFixed(2)) +
+    campoPix("58", "BR") +
+    campoPix("59", nome) +
+    campoPix("60", cidade) +
+    campoPix("62", campoPix("05", "***")) +
+    "6304";
 
-            <div class="cart-item-image">
+  return payload + crc16(payload);
+}
 
-                <img
-                    src="${product.image}"
-                    alt="${product.name}"
-                >
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  if (cart.length === 0) {
+    alert("Seu carrinho está vazio!");
+    return;
+  }
 
-            </div>
+  try {
+    const codigo = gerarPix(calcularTotal());
 
+    document.getElementById("pixAmount").textContent =
+      dinheiro(calcularTotal());
 
-            <div class="cart-item-info">
+    document.getElementById("pixCopyCode").value = codigo;
 
-                <h4>
-                    ${product.name}
-                </h4>
+    const qr = document.getElementById("pixQrCode");
+    qr.innerHTML = "";
 
-
-                <strong>
-                    ${money(product.price)}
-                </strong>
-
-
-                <div class="cart-controls">
-
-                    <button
-                        onclick="changeQuantity('${product.id}', -1)">
-                        −
-                    </button>
-
-
-                    <span>
-                        ${product.quantity}
-                    </span>
-
-
-                    <button
-                        onclick="changeQuantity('${product.id}', 1)">
-                        +
-                    </button>
-
-
-                    <button
-                        class="remove-item"
-                        onclick="removeItem('${product.id}')">
-
-                        ✕
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        `;
-
-
-        cartItems.appendChild(item);
-
+    new QRCode(qr, {
+      text: codigo,
+      width: 220,
+      height: 220
     });
 
-
-    const total = cart.reduce(
-
-        (sum, product) =>
-
-            sum +
-            product.price *
-            product.quantity,
-
-        0
-
-    );
-
-
-    const totalItems = cart.reduce(
-
-        (sum, product) =>
-
-            sum +
-            product.quantity,
-
-        0
-
-    );
-
-
-    cartTotal.textContent = money(total);
-
-    cartCount.textContent = totalItems;
-
-}
-
-
-// ===============================
-// ALTERAR QUANTIDADE
-// ===============================
-
-function changeQuantity(id, change) {
-
-    const product = cart.find(
-        item => item.id === id
-    );
-
-
-    if (!product) return;
-
-
-    product.quantity += change;
-
-
-    if (product.quantity <= 0) {
-
-        removeItem(id);
-
-    } else {
-
-        updateCart();
-
-    }
-
-}
-
-
-// ===============================
-// REMOVER PRODUTO
-// ===============================
-
-function removeItem(id) {
-
-    const index = cart.findIndex(
-        item => item.id === id
-    );
-
-
-    if (index !== -1) {
-
-        cart.splice(index, 1);
-
-    }
-
-
-    updateCart();
-
-}
-
-
-// ===============================
-// AVISO DE PRODUTO ADICIONADO
-// ===============================
-
-function showToast() {
-
-    toast.classList.add("show");
-
-
-    setTimeout(() => {
-
-        toast.classList.remove("show");
-
-    }, 2200);
-
-}
-
-
-// ===============================
-// FILTROS
-// ===============================
-
-const filterButtons =
-    document.querySelectorAll(".filter-btn");
-
-
-filterButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const filter =
-            button.dataset.filter;
-
-
-        filterButtons.forEach(btn => {
-
-            btn.classList.remove("active");
-
-        });
-
-
-        button.classList.add("active");
-
-
-        filterProducts(filter);
-
-    });
-
+    pixPayment.hidden = false;
+  } catch (erro) {
+    alert(erro.message);
+  }
 });
 
+document.getElementById("copyPixBtn").addEventListener("click", async () => {
+  const campo = document.getElementById("pixCopyCode");
 
-document
-    .querySelectorAll(".category-card")
-    .forEach(card => {
-
-        card.addEventListener("click", () => {
-
-            const filter =
-                card.dataset.filter;
-
-
-            document
-                .getElementById("produtos")
-                .scrollIntoView({
-                    behavior: "smooth"
-                });
-
-
-            setTimeout(() => {
-
-                filterButtons.forEach(btn => {
-
-                    btn.classList.remove("active");
-
-                });
-
-
-                const matchingButton =
-                    document.querySelector(
-                        `.filter-btn[data-filter="${filter}"]`
-                    );
-
-
-                if (matchingButton) {
-
-                    matchingButton.classList.add("active");
-
-                }
-
-
-                filterProducts(filter);
-
-            }, 400);
-
-        });
-
-    });
-
-
-function filterProducts(filter) {
-
-    document
-        .querySelectorAll(".product-card")
-        .forEach(product => {
-
-            if (
-                filter === "todos" ||
-                product.dataset.category === filter
-            ) {
-
-                product.style.display = "block";
-
-            } else {
-
-                product.style.display = "none";
-
-            }
-
-        });
-
-}
-
-
-// ===============================
-// PESQUISA
-// ===============================
-
-const searchBtn =
-    document.getElementById("searchBtn");
-
-
-const searchBox =
-    document.getElementById("searchBox");
-
-
-const closeSearch =
-    document.getElementById("closeSearch");
-
-
-const searchInput =
-    document.getElementById("searchInput");
-
-
-searchBtn.addEventListener("click", () => {
-
-    searchBox.classList.add("active");
-
-    searchInput.focus();
-
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    alert("Código PIX copiado!");
+  } catch {
+    campo.select();
+    alert("Selecione e copie o código PIX manualmente.");
+  }
 });
-
-
-closeSearch.addEventListener("click", () => {
-
-    searchBox.classList.remove("active");
-
-    searchInput.value = "";
-
-
-    filterProducts("todos");
-
-
-    filterButtons.forEach(btn => {
-
-        btn.classList.remove("active");
-
-    });
-
-
-    document
-        .querySelector(
-            '.filter-btn[data-filter="todos"]'
-        )
-        .classList.add("active");
-
-});
-
-
-searchInput.addEventListener("input", () => {
-
-    const searchTerm =
-        searchInput.value
-            .toLowerCase()
-            .trim();
-
-
-    document
-        .querySelectorAll(".product-card")
-        .forEach(product => {
-
-            const name =
-                product
-                    .querySelector("h3")
-                    .textContent
-                    .toLowerCase();
-
-
-            const description =
-                product
-                    .querySelector("p")
-                    .textContent
-                    .toLowerCase();
-
-
-            if (
-                name.includes(searchTerm) ||
-                description.includes(searchTerm)
-            ) {
-
-                product.style.display = "block";
-
-            } else {
-
-                product.style.display = "none";
-
-            }
-
-        });
-
-});
-
-
-// ===============================
-// PERGUNTAS FREQUENTES
-// ===============================
-
-document
-    .querySelectorAll(".faq-question")
-    .forEach(question => {
-
-        question.addEventListener("click", () => {
-
-            const item =
-                question.parentElement;
-
-
-            document
-                .querySelectorAll(".faq-item")
-                .forEach(faq => {
-
-                    if (faq !== item) {
-
-                        faq.classList.remove("active");
-
-                    }
-
-                });
-
-
-            item.classList.toggle("active");
-
-        });
-
-    });
-
-
-// ===============================
-// NEWSLETTER
-// ===============================
-
-document
-    .getElementById("newsletterForm")
-    .addEventListener("submit", event => {
-
-        event.preventDefault();
-
-
-        const email =
-            document
-                .getElementById("newsletterEmail")
-                .value;
-
-
-        alert(
-            `Obrigado! ${email} foi cadastrado na PataNova 🐾`
-        );
-
-
-        event.target.reset();
-
-    });
-
-
-// ===============================
-// PAGAMENTO
-// ===============================
-
-document
-    .getElementById("checkoutBtn")
-    .addEventListener("click", () => {
-
-        if (cart.length === 0) {
-
-            alert(
-                "Seu carrinho está vazio 🐾"
-            );
-
-            return;
-
-        }
-
-
-        alert(
-
-            "O carrinho está funcionando corretamente. " +
-
-            "Antes de começar a vender, você precisa " +
-
-            "conectar um provedor de pagamento e definir o envio."
-
-        );
-
-    });
-
-
-// ===============================
-// INICIAR
-// ===============================
-
-updateCart();
