@@ -4,74 +4,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PataNova: tudo para o seu pet. Produtos para cães e gatos.">
   <title>PataNova | Tudo para seu pet</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <div class="top">🐾 Tudo para seu melhor amigo!</div>
-  <nav>
-    <a class="logo" href="#">PataNova<span>®</span></a>
-    <div class="links">
+
+  <div class="top-bar">
+    <p>🐾 Tudo para seu pet em um só lugar!</p>
+  </div>
+
+  <header class="header">
+    <a href="#" class="logo">Pata<span>Nova</span> 🐾</a>
+
+    <nav class="nav">
       <a href="#inicio">Início</a>
       <a href="#produtos">Produtos</a>
-      <a href="#sobre">Sobre</a>
+      <a href="#beneficios">Benefícios</a>
+      <a href="#faq">Dúvidas</a>
+    </nav>
+
+    <button class="cart-button" id="openCart">
+      🛒 Carrinho <span id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
+        <span class="tag">O carinho que seu pet merece</span>
+        <h1>Seu pet merece<br>o <span>melhor!</span></h1>
+        <p>Encontre brinquedos, acessórios, camas e muito mais para deixar seu companheiro feliz.</p>
+        <a href="#produtos" class="primary-button">Ver produtos</a>
+      </div>
+
+      <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=900" alt="Cachorro de estimação">
+      </div>
+    </section>
+
+    <section class="benefits" id="beneficios">
+      <article>
+        <span>🚚</span>
+        <h3>Praticidade</h3>
+        <p>Compre sem sair de casa.</p>
+      </article>
+      <article>
+        <span>🐶</span>
+        <h3>Para seu pet</h3>
+        <p>Produtos para cães e gatos.</p>
+      </article>
+      <article>
+        <span>💳</span>
+        <h3>Pagamento</h3>
+        <p>PIX demonstrativo para testes.</p>
+      </article>
+    </section>
+
+    <section class="products-section" id="produtos">
+      <div class="section-heading">
+        <span class="tag">Nossa seleção</span>
+        <h2>Encontre o favorito do seu pet</h2>
+        <p>Confira nossos produtos para cães e gatos.</p>
+      </div>
+
+      <div class="product-tools">
+        <input type="search" id="searchInput" placeholder="Pesquisar produto...">
+
+        <div class="filters">
+          <button class="filter-button active" data-category="todos">Todos</button>
+          <button class="filter-button" data-category="cachorros">Cachorros</button>
+          <button class="filter-button" data-category="gatos">Gatos</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="promo">
+      <div>
+        <span class="tag">PataNova</span>
+        <h2>Mais carinho, diversão e conforto para seu pet.</h2>
+        <p>Descubra produtos que fazem a diferença no dia a dia.</p>
+      </div>
+      <a href="#produtos" class="primary-button">Explorar produtos</a>
+    </section>
+
+    <section class="faq" id="faq">
+      <div class="section-heading">
+        <span class="tag">Dúvidas frequentes</span>
+        <h2>Como funciona?</h2>
+      </div>
+
+      <details>
+        <summary>Como adiciono um produto ao carrinho?</summary>
+        <p>Clique no botão Adicionar ao carrinho no produto desejado.</p>
+      </details>
+
+      <details>
+        <summary>Como funciona o pagamento PIX?</summary>
+        <p>Na finalização do pedido, o site gera um QR Code e um código PIX Copia e Cola para demonstração.</p>
+      </details>
+
+      <details>
+        <summary>O pagamento é confirmado automaticamente?</summary>
+        <p>Não. Esta versão é apenas para testes e não verifica pagamentos recebidos.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="#" class="logo">Pata<span>Nova</span> 🐾</a>
+    <p>Tudo para seu pet, com carinho.</p>
+    <p class="copyright">© 2026 PataNova. Todos os direitos reservados.</p>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h2>Meu carrinho</h2>
+      <button id="closeCart" class="close-button" aria-label="Fechar carrinho">✕</button>
     </div>
-    <button id="openCart">🛒 Carrinho (<span id="cartCount">0</span>)</button>
-  </nav>
-</header>
 
-<section class="hero" id="inicio">
-  <div>
-    <span class="tag">AMOR EM CADA PATINHA</span>
-    <h1>Seu pet merece<br><span>o melhor!</span></h1>
-    <p>Produtos especiais para deixar seu companheiro ainda mais feliz.</p>
-    <a class="main-btn" href="#produtos">Ver produtos</a>
+    <div id="cartItems" class="cart-items">
+      <p class="empty-cart">Seu carrinho está vazio.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="total-line">
+        <strong>Total:</strong>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <button id="checkoutBtn" class="primary-button checkout-button">Finalizar pedido</button>
+    </div>
+  </aside>
+
+  <div class="pix-modal" id="pixModal">
+    <div class="pix-card">
+      <button class="close-button pix-close" id="closePix" aria-label="Fechar">✕</button>
+      <span class="tag">Pagamento de teste</span>
+      <h2>Pagamento via PIX</h2>
+      <p>Escaneie o QR Code ou copie o código abaixo.</p>
+
+      <div id="pixQr" class="pix-qr">
+        <p>O QR Code aparecerá aqui.</p>
+      </div>
+
+      <label for="pixCode">PIX Copia e Cola</label>
+      <textarea id="pixCode" readonly></textarea>
+
+      <button id="copyPix" class="primary-button">Copiar código PIX</button>
+      <p class="pix-warning">Demonstração: não há confirmação automática de pagamento.</p>
+    </div>
   </div>
-  <div class="hero-icon">🐶 🐱</div>
-</section>
 
-<main id="produtos">
-  <h2>Nossos produtos</h2>
-  <p class="subtitle">Encontre o carinho perfeito para seu pet.</p>
-  <div class="products" id="products"></div>
-</main>
-
-<section id="sobre" class="about">
-  <h2>Por que escolher a PataNova?</h2>
-  <p>Carinho, cuidado e produtos selecionados para cães e gatos.</p>
-</section>
-
-<footer>
-  <h2>PataNova 🐾</h2>
-  <p>Todo carinho que seu pet merece.</p>
-  <small>© 2026 PataNova. Todos os direitos reservados.</small>
-</footer>
-
-<div class="overlay" id="overlay"></div>
-<aside class="cart">
-  <div class="cart-head">
-    <h2>Seu carrinho</h2>
-    <button id="closeCart">✕</button>
-  </div>
-  <div id="cartItems"></div>
-  <div class="total">Total: <strong id="cartTotal">R$ 0,00</strong></div>
-  <button id="checkoutBtn" class="main-btn full">Gerar PIX</button>
-
-  <div id="pixPayment" hidden>
-    <h3>Pagamento via PIX</h3>
-    <p>Escaneie o QR Code com o aplicativo do seu banco.</p>
-    <div id="pixQrCode"></div>
-    <p>Valor: <strong id="pixAmount"></strong></p>
-    <textarea id="pixCopyCode" readonly></textarea>
-    <button id="copyPixBtn" class="main-btn full">Copiar PIX</button>
-    <p class="warning">O pagamento só será confirmado após verificar o recebimento.</p>
-  </div>
-</aside>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="script.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
