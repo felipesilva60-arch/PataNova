@@ -4,7 +4,7 @@
 // =====================================
 
 // Coloque sua chave PIX neste campo, apenas no seu arquivo local.
-const PIX_KEY = "COLOQUE_SUA_CHAVE_PIX_AQUI";
+const PIX_KEY = "042.458.170-11";
 
 // Dados que aparecerão na identificação do PIX.
 const PIX_MERCHANT = "PATANOVA";
