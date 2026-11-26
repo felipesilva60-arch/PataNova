@@ -483,3 +483,53 @@ document.getElementById("closePix").addEventListener("click", () => {
 // Inicialização
 renderProducts();
 renderCart();
+
+async function pagarComPix() {
+    const botao = document.querySelector("#pagar-pix");
+
+    botao.disabled = true;
+    botao.textContent = "Gerando PIX...";
+
+    try {
+        const resposta = await fetch("/api/pix/criar", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                valor: Number(
+                    document.querySelector("#total").dataset.valor
+                ),
+                pedido: "PATANOVA-" + Date.now()
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error(dados.erro || "Erro ao gerar PIX");
+        }
+
+        document.querySelector("#pix-copia-cola").value =
+            dados.copiaECola;
+
+        document.querySelector("#pix-qrcode").src =
+            dados.qrcode;
+
+        document.querySelector("#area-pix").hidden = false;
+
+    } catch (erro) {
+        alert(erro.message);
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Pagar com PIX";
+    }
+}
+
+async function copiarPix() {
+    const campo = document.querySelector("#pix-copia-cola");
+
+    await navigator.clipboard.writeText(campo.value);
+
+    alert("Código PIX copiado!");
+}
