@@ -1,159 +1,357 @@
 
-const produtos = [
-  { id: 1, nome: "Mordedor Abacaxi Flicks", preco: 18.60, emoji: "🍍" },
-  { id: 2, nome: "KONG Classic Mordedor", preco: 119.99, emoji: "🦴" },
-  { id: 3, nome: "Comedouro de Inox", preco: 39.90, emoji: "🥣" },
-  { id: 4, nome: "Guia para Passeios", preco: 119.00, emoji: "🐕" },
-  { id: 5, nome: "Comedouro Lento", preco: 26.90, emoji: "🍽️" },
-  { id: 6, nome: "Cama Confort", preco: 209.90, emoji: "🛏️" },
-  { id: 7, nome: "Arranhador para Gatos", preco: 57.99, emoji: "🐈" },
-  { id: 8, nome: "Cama Confort para Gatos", preco: 85.90, emoji: "🐱" },
-  { id: 9, nome: "Brinquedo Interativo", preco: 13.40, emoji: "🎾" },
-  { id: 10, nome: "Fonte de Água Inox", preco: 199.99, emoji: "💧" },
-  { id: 11, nome: "Brinquedo com Catnip", preco: 16.50, emoji: "🐾" },
-  { id: 12, nome: "Bola com Plumas", preco: 13.40, emoji: "🪶" }
+// =====================================
+// CONFIGURAÇÃO DO PIX DE TESTE
+// =====================================
+
+// Coloque sua chave PIX neste campo, apenas no seu arquivo local.
+const PIX_KEY = "COLOQUE_SUA_CHAVE_PIX_AQUI";
+
+// Dados que aparecerão na identificação do PIX.
+const PIX_MERCHANT = "PATANOVA";
+const PIX_CITY = "NOVA BASSANO";
+
+// =====================================
+// PRODUTOS
+// =====================================
+
+const products = [
+  {
+    id: 1,
+    name: "Mordedor Abacaxi Flicks",
+    price: 18.60,
+    category: "cachorros",
+    description: "Diversão para seu cachorro.",
+    image: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=600"
+  },
+  {
+    id: 2,
+    name: "KONG Classic Mordedor",
+    price: 119.99,
+    category: "cachorros",
+    description: "Brinquedo resistente e divertido.",
+    image: "https://images.unsplash.com/photo-1535294435445-d7249524ef2e?w=600"
+  },
+  {
+    id: 3,
+    name: "Comedouro de Inox",
+    price: 39.90,
+    category: "cachorros",
+    description: "Praticidade na hora da alimentação.",
+    image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600"
+  },
+  {
+    id: 4,
+    name: "Guia para Passeios",
+    price: 119.00,
+    category: "cachorros",
+    description: "Ideal para passeios com segurança.",
+    image: "https://images.unsplash.com/photo-1551717743-49959800b1f6?w=600"
+  },
+  {
+    id: 5,
+    name: "Comedouro Lento",
+    price: 26.90,
+    category: "cachorros",
+    description: "Ajuda a tornar a alimentação mais tranquila.",
+    image: "https://images.unsplash.com/photo-1582798358481-d199fb7347bb?w=600"
+  },
+  {
+    id: 6,
+    name: "Cama Confort",
+    price: 209.90,
+    category: "cachorros",
+    description: "Um espaço confortável para descansar.",
+    image: "https://images.unsplash.com/photo-1541599540903-216a46ca1dc0?w=600"
+  },
+  {
+    id: 7,
+    name: "Arranhador para Gatos",
+    price: 57.99,
+    category: "gatos",
+    description: "Diversão e entretenimento para gatos.",
+    image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=600"
+  },
+  {
+    id: 8,
+    name: "Cama Confort para Gatos",
+    price: 85.90,
+    category: "gatos",
+    description: "Um cantinho especial para seu gato.",
+    image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600"
+  },
+  {
+    id: 9,
+    name: "Brinquedo Interativo",
+    price: 13.40,
+    category: "gatos",
+    description: "Estimula a curiosidade do seu pet.",
+    image: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=600"
+  },
+  {
+    id: 10,
+    name: "Fonte de Água Inox",
+    price: 199.99,
+    category: "gatos",
+    description: "Água sempre disponível para seu pet.",
+    image: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=600"
+  },
+  {
+    id: 11,
+    name: "Brinquedo com Catnip",
+    price: 16.50,
+    category: "gatos",
+    description: "Um brinquedo para momentos de diversão.",
+    image: "https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?w=600"
+  },
+  {
+    id: 12,
+    name: "Bola com Plumas",
+    price: 13.40,
+    category: "gatos",
+    description: "Diversão para seu gato brincar.",
+    image: "https://images.unsplash.com/photo-1495360010541-f48722b34f7d?w=600"
+  }
 ];
 
-const cart = [];
+// =====================================
+// ELEMENTOS E ESTADO
+// =====================================
 
-const productsArea = document.getElementById("products");
-const cartArea = document.querySelector(".cart");
-const overlay = document.getElementById("overlay");
-const cartItems = document.getElementById("cartItems");
+const productGrid = document.getElementById("productGrid");
 const cartCount = document.getElementById("cartCount");
+const cartItems = document.getElementById("cartItems");
 const cartTotal = document.getElementById("cartTotal");
-const pixPayment = document.getElementById("pixPayment");
 
-const dinheiro = valor => valor.toLocaleString("pt-BR", {
-  style: "currency",
-  currency: "BRL"
-});
+const cartDrawer = document.getElementById("cartDrawer");
+const overlay = document.getElementById("overlay");
 
-produtos.forEach(produto => {
-  const card = document.createElement("article");
-  card.className = "product";
+const pixModal = document.getElementById("pixModal");
+const pixQr = document.getElementById("pixQr");
+const pixCode = document.getElementById("pixCode");
 
-  const foto = document.createElement("div");
-  foto.className = "photo";
-  foto.textContent = produto.emoji;
+let cart = [];
+let activeCategory = "todos";
 
-  const nome = document.createElement("h3");
-  nome.textContent = produto.nome;
-
-  const preco = document.createElement("p");
-  preco.className = "price";
-  preco.textContent = dinheiro(produto.preco);
-
-  const botao = document.createElement("button");
-  botao.textContent = "Adicionar ao carrinho";
-  botao.addEventListener("click", () => adicionar(produto.id));
-
-  card.append(foto, nome, preco, botao);
-  productsArea.appendChild(card);
-});
-
-function adicionar(id) {
-  const produto = produtos.find(p => p.id === id);
-  const existente = cart.find(p => p.id === id);
-
-  if (existente) {
-    existente.quantidade++;
-  } else {
-    cart.push({ ...produto, quantidade: 1 });
-  }
-
-  atualizarCarrinho();
-  abrirCarrinho();
-}
-
-function atualizarCarrinho() {
-  cartItems.innerHTML = "";
-
-  cart.forEach(item => {
-    const linha = document.createElement("div");
-    linha.className = "cart-item";
-
-    const info = document.createElement("div");
-    info.textContent = `${item.nome} — ${dinheiro(item.preco)} × ${item.quantidade}`;
-
-    const controles = document.createElement("div");
-
-    const menos = document.createElement("button");
-    menos.textContent = "−";
-    menos.addEventListener("click", () => alterar(item.id, -1));
-
-    const mais = document.createElement("button");
-    mais.textContent = "+";
-    mais.addEventListener("click", () => alterar(item.id, 1));
-
-    controles.append(menos, mais);
-    linha.append(info, controles);
-    cartItems.appendChild(linha);
+const money = value =>
+  value.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
   });
 
-  const quantidade = cart.reduce((soma, item) => soma + item.quantidade, 0);
-  const total = calcularTotal();
+// =====================================
+// MOSTRAR PRODUTOS
+// =====================================
 
-  cartCount.textContent = quantidade;
-  cartTotal.textContent = dinheiro(total);
-  pixPayment.hidden = true;
-}
+function renderProducts() {
+  const search = document
+    .getElementById("searchInput")
+    .value
+    .toLowerCase()
+    .trim();
 
-function calcularTotal() {
-  return cart.reduce((soma, item) => soma + item.preco * item.quantidade, 0);
-}
+  const filtered = products.filter(product => {
+    const matchesCategory =
+      activeCategory === "todos" ||
+      product.category === activeCategory;
 
-function alterar(id, quantidade) {
-  const item = cart.find(p => p.id === id);
-  if (!item) return;
+    const matchesSearch =
+      product.name.toLowerCase().includes(search) ||
+      product.description.toLowerCase().includes(search);
 
-  item.quantidade += quantidade;
+    return matchesCategory && matchesSearch;
+  });
 
-  if (item.quantidade <= 0) {
-    cart.splice(cart.indexOf(item), 1);
+  if (filtered.length === 0) {
+    productGrid.innerHTML =
+      '<p class="no-products">Nenhum produto encontrado.</p>';
+    return;
   }
 
-  atualizarCarrinho();
+  productGrid.innerHTML = filtered.map(product => `
+    <article class="product-card">
+      <img
+        src="${product.image}"
+        alt="${product.name}"
+        loading="lazy"
+        onerror="this.onerror=null;this.src='https://placehold.co/600x400?text=PataNova';"
+      >
+
+      <div class="product-info">
+        <span class="product-category">
+          ${product.category === "gatos" ? "Gatos" : "Cachorros"}
+        </span>
+
+        <h3>${product.name}</h3>
+        <p>${product.description}</p>
+
+        <div class="product-bottom">
+          <span class="product-price">${money(product.price)}</span>
+
+          <button
+            class="add-cart"
+            onclick="addToCart(${product.id})"
+          >
+            + Adicionar
+          </button>
+        </div>
+      </div>
+    </article>
+  `).join("");
 }
 
-function abrirCarrinho() {
-  cartArea.classList.add("active");
-  overlay.classList.add("active");
+// =====================================
+// FILTROS E PESQUISA
+// =====================================
+
+document.querySelectorAll(".filter-button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter-button").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+    activeCategory = button.dataset.category;
+
+    renderProducts();
+  });
+});
+
+document
+  .getElementById("searchInput")
+  .addEventListener("input", renderProducts);
+
+// =====================================
+// CARRINHO
+// =====================================
+
+function addToCart(id) {
+  const product = products.find(item => item.id === id);
+
+  if (!product) return;
+
+  const existing = cart.find(item => item.id === id);
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    cart.push({
+      ...product,
+      quantity: 1
+    });
+  }
+
+  renderCart();
+  openCart();
 }
 
-function fecharCarrinho() {
-  cartArea.classList.remove("active");
-  overlay.classList.remove("active");
+function changeQuantity(id, amount) {
+  const item = cart.find(product => product.id === id);
+
+  if (!item) return;
+
+  item.quantity += amount;
+
+  if (item.quantity <= 0) {
+    cart = cart.filter(product => product.id !== id);
+  }
+
+  renderCart();
 }
 
-document.getElementById("openCart").addEventListener("click", abrirCarrinho);
-document.getElementById("closeCart").addEventListener("click", fecharCarrinho);
-overlay.addEventListener("click", fecharCarrinho);
-
-// ======================================
-// CONFIGURAÇÃO PIX
-// ======================================
-
-// Preencha a chave no seu próprio computador,
-// com autorização do responsável pela conta.
-const PIX_KEY = "PREENCHA_SUA_CHAVE_PIX";
-const PIX_NOME = "PATANOVA";
-const PIX_CIDADE = "SUA CIDADE";
-
-function campoPix(id, valor) {
-  return id + String(valor.length).padStart(2, "0") + valor;
+function removeFromCart(id) {
+  cart = cart.filter(product => product.id !== id);
+  renderCart();
 }
 
-function crc16(texto) {
+function renderCart() {
+  const totalQuantity = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
+  cartCount.textContent = totalQuantity;
+  cartTotal.textContent = money(total);
+
+  if (cart.length === 0) {
+    cartItems.innerHTML =
+      '<p class="empty-cart">Seu carrinho está vazio.</p>';
+    return;
+  }
+
+  cartItems.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img
+        src="${item.image}"
+        alt="${item.name}"
+        onerror="this.onerror=null;this.src='https://placehold.co/100x100?text=Pet';"
+      >
+
+      <div>
+        <h4>${item.name}</h4>
+        <p>${money(item.price * item.quantity)}</p>
+
+        <div class="quantity-controls">
+          <button onclick="changeQuantity(${item.id}, -1)">−</button>
+          <span>${item.quantity}</span>
+          <button onclick="changeQuantity(${item.id}, 1)">+</button>
+        </div>
+      </div>
+
+      <button
+        class="remove-item"
+        onclick="removeFromCart(${item.id})"
+      >
+        Remover
+      </button>
+    </div>
+  `).join("");
+}
+
+// =====================================
+// ABRIR E FECHAR CARRINHO
+// =====================================
+
+function openCart() {
+  cartDrawer.classList.add("open");
+  overlay.classList.add("show");
+}
+
+function closeCart() {
+  cartDrawer.classList.remove("open");
+  overlay.classList.remove("show");
+}
+
+document.getElementById("openCart").addEventListener("click", openCart);
+document.getElementById("closeCart").addEventListener("click", closeCart);
+overlay.addEventListener("click", closeCart);
+
+// =====================================
+// PIX: FUNÇÕES DE FORMATAÇÃO
+// =====================================
+
+function emvField(id, value) {
+  const text = String(value);
+  return id + String(text.length).padStart(2, "0") + text;
+}
+
+function crc16(payload) {
   let crc = 0xFFFF;
 
-  for (let i = 0; i < texto.length; i++) {
-    crc ^= texto.charCodeAt(i) << 8;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
 
     for (let j = 0; j < 8; j++) {
-      crc = crc & 0x8000
-        ? (crc << 1) ^ 0x1021
-        : crc << 1;
+      if (crc & 0x8000) {
+        crc = (crc << 1) ^ 0x1021;
+      } else {
+        crc <<= 1;
+      }
+
       crc &= 0xFFFF;
     }
   }
@@ -161,75 +359,127 @@ function crc16(texto) {
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
-function gerarPix(valor) {
-  if (!PIX_KEY || PIX_KEY === "PREENCHA_SUA_CHAVE_PIX") {
-    throw new Error("A chave PIX ainda não foi configurada.");
+function normalizePixText(value, maxLength) {
+  return String(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9 ]/g, "")
+    .toUpperCase()
+    .trim()
+    .slice(0, maxLength);
+}
+
+function generatePixPayload(amount) {
+  const key = PIX_KEY.trim();
+
+  if (
+    !key ||
+    key === "COLOQUE_SUA_CHAVE_PIX_AQUI"
+  ) {
+    throw new Error("Configure sua chave PIX no início do script.js.");
   }
 
-  const nome = PIX_NOME.normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").substring(0, 25);
+  const merchant = normalizePixText(PIX_MERCHANT, 25);
+  const city = normalizePixText(PIX_CITY, 15);
 
-  const cidade = PIX_CIDADE.normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").substring(0, 15);
+  const gui = emvField("00", "BR.GOV.BCB.PIX");
+  const pixKey = emvField("01", key);
+  const merchantAccount = emvField("26", gui + pixKey);
 
-  const conta = campoPix("26",
-    campoPix("00", "BR.GOV.BCB.PIX") +
-    campoPix("01", PIX_KEY.trim())
+  const additionalData = emvField(
+    "62",
+    emvField("05", "***")
   );
 
   let payload =
-    campoPix("00", "01") +
-    campoPix("01", "11") +
-    conta +
-    campoPix("52", "0000") +
-    campoPix("53", "986") +
-    campoPix("54", valor.toFixed(2)) +
-    campoPix("58", "BR") +
-    campoPix("59", nome) +
-    campoPix("60", cidade) +
-    campoPix("62", campoPix("05", "***")) +
+    emvField("00", "01") +
+    emvField("01", "12") +
+    merchantAccount +
+    emvField("52", "0000") +
+    emvField("53", "986") +
+    emvField("54", amount.toFixed(2)) +
+    emvField("58", "BR") +
+    emvField("59", merchant) +
+    emvField("60", city) +
+    additionalData +
     "6304";
 
-  return payload + crc16(payload);
+  payload += crc16(payload);
+
+  return payload;
 }
+
+// =====================================
+// FINALIZAR PEDIDO E GERAR QR CODE
+// =====================================
 
 document.getElementById("checkoutBtn").addEventListener("click", () => {
   if (cart.length === 0) {
-    alert("Seu carrinho está vazio!");
+    alert("Adicione algum produto ao carrinho primeiro.");
     return;
   }
 
+  if (typeof QRCode === "undefined") {
+    alert("Não foi possível carregar o gerador de QR Code. Verifique sua conexão.");
+    return;
+  }
+
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
   try {
-    const codigo = gerarPix(calcularTotal());
+    const payload = generatePixPayload(total);
 
-    document.getElementById("pixAmount").textContent =
-      dinheiro(calcularTotal());
+    pixCode.value = payload;
+    pixQr.innerHTML = "";
 
-    document.getElementById("pixCopyCode").value = codigo;
-
-    const qr = document.getElementById("pixQrCode");
-    qr.innerHTML = "";
-
-    new QRCode(qr, {
-      text: codigo,
-      width: 220,
-      height: 220
+    new QRCode(pixQr, {
+      text: payload,
+      width: 210,
+      height: 210,
+      correctLevel: QRCode.CorrectLevel.M
     });
 
-    pixPayment.hidden = false;
-  } catch (erro) {
-    alert(erro.message);
+    closeCart();
+    pixModal.classList.add("show");
+
+  } catch (error) {
+    alert(error.message);
   }
 });
 
-document.getElementById("copyPixBtn").addEventListener("click", async () => {
-  const campo = document.getElementById("pixCopyCode");
+// =====================================
+// COPIAR PIX
+// =====================================
+
+document.getElementById("copyPix").addEventListener("click", async () => {
+  if (!pixCode.value) return;
 
   try {
-    await navigator.clipboard.writeText(campo.value);
-    alert("Código PIX copiado!");
-  } catch {
-    campo.select();
-    alert("Selecione e copie o código PIX manualmente.");
+    await navigator.clipboard.writeText(pixCode.value);
+    document.getElementById("copyPix").textContent = "PIX copiado!";
+
+    setTimeout(() => {
+      document.getElementById("copyPix").textContent = "Copiar código PIX";
+    }, 2000);
+
+  } catch (error) {
+    pixCode.select();
+    document.execCommand("copy");
+    alert("Código PIX copiado.");
   }
 });
+
+// =====================================
+// FECHAR MODAL PIX
+// =====================================
+
+document.getElementById("closePix").addEventListener("click", () => {
+  pixModal.classList.remove("show");
+});
+
+// Inicialização
+renderProducts();
+renderCart();
